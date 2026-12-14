@@ -267,7 +267,7 @@ inline void DS24xxComponent::loop() {
     this->last_update_ms_ = now;
     this->consecutive_failures_++;
 
-    ESP_LOGD(TAG, "Retrying discovery (interval %ums)", this->update_interval_ms_);
+    ESP_LOGD(TAG, "Retrying discovery (interval %lums)", this->update_interval_ms_);
     this->update_interval_ms_ = std::min(this->update_interval_ms_ * 2, UPDATE_INTERVAL_MAX_MS);
     this->discover_devices_();
     return;
