@@ -25,6 +25,10 @@ CONF_OUTPUTS = "outputs"
 CONF_BINARY_SENSORS = "binary_sensors"
 CONF_DEVICE_INDEX = "device_index"
 
+AUTO_LOAD = ["output"]
+DEPENDENCIES = ["one_wire"]
+DOMAIN = "ds24xx"
+
 # Namespace and class declarations
 ds24xx_ns = cg.esphome_ns.namespace("ds24xx")
 DS24xxComponent = ds24xx_ns.class_("DS24xxComponent", cg.Component)
