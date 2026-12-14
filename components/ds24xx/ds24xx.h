@@ -257,7 +257,7 @@ inline void DS24xxComponent::discover_devices_() {
 }
 
 inline void DS24xxComponent::loop() {
-  const uint32_t now = millis();
+  const uint32_t now = esphome::millis();
 
   // Retry discovery with exponential backoff if no devices found
   if (this->addresses_.empty()) {
