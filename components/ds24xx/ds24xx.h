@@ -257,7 +257,7 @@ inline void DS24xxComponent::discover_devices_() {
 }
 
 inline void DS24xxComponent::loop() {
-  const uint32_t now = millis();
+  const uint32_t now = esphome::millis();
 
   // Retry discovery with exponential backoff if no devices found
   if (this->addresses_.empty()) {
@@ -267,7 +267,7 @@ inline void DS24xxComponent::loop() {
     this->last_update_ms_ = now;
     this->consecutive_failures_++;
 
-    ESP_LOGD(TAG, "Retrying discovery (interval %ums)", this->update_interval_ms_);
+    ESP_LOGD(TAG, "Retrying discovery (interval %lums)", this->update_interval_ms_);
     this->update_interval_ms_ = std::min(this->update_interval_ms_ * 2, UPDATE_INTERVAL_MAX_MS);
     this->discover_devices_();
     return;
@@ -318,9 +318,17 @@ inline bool DS24xxComponent::read_state_from_device_(size_t device_index) {
     return false;
   }
 
-  uint8_t cmd = (family == FAMILY_DS2413) ? DS2413_ACCESS_READ : DS2408_CMD_READ;
-  this->bus_->write8(cmd);
-  this->states_[device_index] = this->bus_->read8();
+  if (family == FAMILY_DS2413) {
+    // DS2413 read protocol: Bit 7-4 complement of 3-0, Bit 3 Latch B, Bit 2 Pin B, Bit 1 Latch A, Bit 0 Pin A (see datasheet page 6)
+    this->bus_->write8(DS2413_ACCESS_READ);
+    uint8_t state = this->bus_->read8();
+    this->states_[device_index] = ((state >> 1) & 0x02)|(state & 0x01); // Get input data; bit 2 -> 1, Bit 0 = 0
+  } else {
+    // DS2408 read protocol
+    this->bus_->write8(DS2408_CMD_READ);
+    this->states_[device_index] = this->bus_->read8();
+  }
+
   return true;
 }
 
